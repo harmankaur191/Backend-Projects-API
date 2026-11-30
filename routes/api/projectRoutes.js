@@ -116,4 +116,32 @@ router.put('/projects/:id', async(req, res)=>{
 
 });
 
+router.delete('/projects/:id', async(req, res)=>{
+    try{
+        const projectId = req.params.id;
+        if(!mongoose.Types.ObjectId.isValid(projectId)){
+            return res.status(400).json({message: 'Invalid project ID'})
+        }
+         const project = await Project.findById(projectId);
+         
+        if(!project){
+            return res.status(404).json({message: 'project not found'});
+        }
+        if(project.user.toString() !== req.user.data._id.toString()){
+            return res.status(403).json({message: 'User is not authorized to delete this note'})
+        }
+       
+
+        const deletedProject = await project.deleteOne();
+        return res.json(deletedProject);
+
+    }catch(e){
+        return res.status(500).json(e.message);
+
+    }
+});
+
+
+
+
 export default router;
