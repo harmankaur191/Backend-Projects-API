@@ -7,7 +7,7 @@ import jwt from 'jsonwebtoken';
 const router = express.Router();
 const secret = process.env.JWT_SECRET;
 const expiration = '2h';
-router.post('/register', async(req, res)=>{
+router.post('/users/register', async(req, res)=>{
 
    try{
         

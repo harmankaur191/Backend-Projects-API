@@ -22,5 +22,20 @@ router.post('/projects', async(req, res)=>{
     }
 });
 
+router.get('/projects', async(req, res)=>{
+    try{
+        const user = req.user.data._id;
+        if(!user){
+            return res.status(404).json({message: 'User not found!'})
+        }
+
+        const projects = await Project.find({user:user}).sort({createdAt: -1});
+        return res.json(projects);
+    }catch(e){
+        return res.status(500).json(e.message);
+    }
+
+});
+
 
 export default router;
