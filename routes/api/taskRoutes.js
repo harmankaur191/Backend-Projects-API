@@ -114,6 +114,9 @@ router.put('/tasks/:taskId', async(req, res)=>{
         if(req.body.description !== undefined){
             task.description =  req.body.description;
         }
+         if(req.body.status !== undefined){
+            task.status =  req.body.status;
+        }
         
         const updatedTask = await task.save();
         return res.status(200).json({updatedTask});
