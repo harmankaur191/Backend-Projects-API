@@ -18,7 +18,7 @@ router.post('/projects/:projectId/tasks', async(req, res)=>{
 
         const user = req.user.data._id;
         if(!user){
-            return res.status(401).json({message:'Unauthroized'});
+            return res.status(401).json({message:'Unauthorized'});
         }
 
         const projectId = req.params.projectId;
@@ -55,7 +55,7 @@ router.get('/projects/:projectId/tasks',async(req, res)=>{
     try{
         const user =  req.user.data._id;
         if(!user){
-            return res.status(401).json({message:'Unauthroized'});
+            return res.status(401).json({message:'Unauthorized'});
         }
         const projectId = req.params.projectId;
         if(!mongoose.Types.ObjectId.isValid(projectId)){
@@ -84,5 +84,44 @@ router.get('/projects/:projectId/tasks',async(req, res)=>{
 });
 
 
+router.put('/tasks/:taskId', async(req, res)=>{
 
+    try{
+        const taskId = req.params.taskId;
+        
+        if(!mongoose.Types.ObjectId.isValid(taskId)){
+            return res.status(400).json({message:'Invalid task Id'});
+        }
+
+        const task = await Task.findOne({_id:taskId});
+
+        if(!task){
+            return res.status(404).json({message:"Task not found!"});
+        }
+        const projectId =  task.project;
+
+        const project =  await Project.findOne({_id:projectId});
+        if(!project){
+            return res.status(404).json({message: "Project not found!"})
+        }
+
+        if(project.user.toString()!==req.user.data._id){
+            return res.status(403).json({message:'Unautorized access: Cannot access the project/task'});
+        }
+        if(req.body.title !== undefined){
+            task.title = req.body.title
+        }
+        if(req.body.description !== undefined){
+            task.description =  req.body.description;
+        }
+        
+        const updatedTask = await task.save();
+        return res.status(200).json({updatedTask});
+
+        
+
+    }catch(e){
+         return res.status(500).json({message:'Server error', error:e.message});
+    }
+});
 export default router;
