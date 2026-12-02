@@ -3,7 +3,7 @@ import express from 'express';
 import connection from './config/connection.js';
 import userRoutes from './routes/api/userRoutes.js';
 import projectRoutes from './routes/api/projectRoutes.js';
-
+import taskRoutes from './routes/api/taskRoutes.js';
 
 
 connection
@@ -18,6 +18,7 @@ const PORT = process.env.PORT || 3001;
 app.use(express.json());
 app.use('/api',userRoutes);
 app.use('/api', projectRoutes);
+app.use('/api',taskRoutes);
 
  
 

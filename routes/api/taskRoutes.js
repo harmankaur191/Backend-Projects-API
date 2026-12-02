@@ -1,0 +1,53 @@
+import 'dotenv/config';
+import express from 'express';
+import Project from '../../models/Project.js';
+import authentication from '../../middleware/auth.js'
+import Task from '../../models/Task.js';
+import mongoose from 'mongoose';
+const router = express.Router();
+const secret = process.env.JWT_SECRET;
+
+
+router.use(authentication);
+
+
+
+router.post('/projects/:projectId/tasks', async(req, res)=>{
+    
+    try{
+
+        const user = req.user.data._id;
+        if(!user){
+            return res.status(401).json({message:'Unauthroized'});
+        }
+
+        const projectId = req.params.projectId;
+        if(!mongoose.Types.ObjectId.isValid(projectId)){
+            return res.status(400).json({message:'Invalid project Id'});
+        }
+
+        const project = await Project.findById({_id:projectId});
+        if(!project){
+            return res.status(404).json({message:'No project found with ', projectId});
+
+        }
+   
+        if(project?.user.toString()!== user.toString()){
+            return res.status(403).json({message:'Unauthroized access: Project cannot be accessed'})
+        }
+        const newTask = await Task.create({
+            user:user,
+            project:projectId,
+            title:req.body.title.trim(),
+            description: req.body.description.trim(),
+            status:req.body.status
+
+        });
+        return res.status(201).json(newTask);
+    }catch(e){
+        return res.status(500).json({message:'Server error', error:e.message});
+    }
+});
+
+
+export default router;
