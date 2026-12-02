@@ -33,7 +33,7 @@ router.post('/projects/:projectId/tasks', async(req, res)=>{
         }
    
         if(project?.user.toString()!== user.toString()){
-            return res.status(403).json({message:'Unauthroized access: Project cannot be accessed'})
+            return res.status(403).json({message:'Unauthorized access: Project cannot be accessed'})
         }
         const newTask = await Task.create({
             user:user,
@@ -48,6 +48,41 @@ router.post('/projects/:projectId/tasks', async(req, res)=>{
         return res.status(500).json({message:'Server error', error:e.message});
     }
 });
+
+
+router.get('/projects/:projectId/tasks',async(req, res)=>{
+
+    try{
+        const user =  req.user.data._id;
+        if(!user){
+            return res.status(401).json({message:'Unauthroized'});
+        }
+        const projectId = req.params.projectId;
+        if(!mongoose.Types.ObjectId.isValid(projectId)){
+            return res.status(400).json({message:'Invalid project Id'});
+        }
+
+        const project = await Project.findById({_id:projectId});
+        if(!project){
+            return res.status(404).json({message:'No project found with ', projectId});
+
+        }
+         if(project?.user.toString()!== user.toString()){
+            return res.status(403).json({message:'Unautorized access: Task under this project cannot be viewed'})
+        }
+
+        const task = await Task.find({project:projectId})
+        if(!task){
+            res.status(404).json({message:"No task found with preoject Id ", projectId});
+        }
+
+        res.status(200).json(task);
+
+    }catch(e){
+        return res.status(500).json({message:'Server error', error:e.message});
+    }
+});
+
 
 
 export default router;
